@@ -5,7 +5,6 @@ import useMediaQuery from "../lib/useMediaQuery";
 import AgentDiagram from "./AgentDiagram";
 
 const items = data.agent_engineering;
-const order = items.map((item) => item.part);
 
 const AgentEngineering = () => {
   const steps = useRef([]);
@@ -24,14 +23,14 @@ const AgentEngineering = () => {
         <h1 className="section-title">How I Build Agents</h1>
         <p className="mt-4 text-sm text-muted max-w-xl mx-auto [text-wrap:balance]">
           Eight questions I answer before an agent talks to real people. Each
-          one adds a part. The examples come from different systems I built.
+          one adds a part, tagged with the system where I built it.
         </p>
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
         <div className="z-10 -mx-4 px-4 py-3 bg-bg lg:mx-0 lg:p-0 lg:bg-transparent [@media(min-height:640px)]:sticky top-16 lg:top-[calc(50vh-13rem)] lg:self-start border-b border-border lg:border-0">
           <div className="max-w-md mx-auto lg:max-w-none lg:glass-panel lg:p-6">
-            <AgentDiagram order={order} active={active} />
+            <AgentDiagram items={items} active={active} />
           </div>
         </div>
 
@@ -55,10 +54,16 @@ const AgentEngineering = () => {
                 {item.question}
               </h2>
               <p className="mt-1 text-xs text-muted">
-                {item.system}
-                {item.status && (
-                  <span className="text-accent"> · {item.status}</span>
-                )}
+                I built this in{" "}
+                {item.built.map((b, n) => (
+                  <span key={b.slug}>
+                    {n > 0 && " and "}
+                    <a href={`#${b.slug}`} className="text-accent hover:underline">
+                      {b.name}
+                    </a>
+                    {b.status && ` (${b.status.toLowerCase()})`}
+                  </span>
+                ))}
               </p>
               <p className="mt-3 text-sm text-text/90 leading-relaxed max-w-prose">
                 {item.detail}
@@ -66,6 +71,19 @@ const AgentEngineering = () => {
               <p className="mt-3 text-xs text-muted">
                 {item.topics.join(" · ")}
               </p>
+              {item.also && (
+                <p className="mt-4 text-xs text-muted leading-relaxed max-w-prose">
+                  {item.also.text}{" "}
+                  <a
+                    href={item.also.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whitespace-nowrap text-accent hover:underline"
+                  >
+                    Source ↗
+                  </a>
+                </p>
+              )}
             </li>
           ))}
         </ol>

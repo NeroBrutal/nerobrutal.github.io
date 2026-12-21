@@ -55,7 +55,26 @@ const Line = ({ points: [x1, y1, x2, y2], state }) => (
   />
 );
 
-const AgentDiagram = ({ order, active }) => {
+// Names the system the part was built in, once the part is drawn.
+const Tag = ({ x, y, anchor = "middle", built, state }) => (
+  <motion.text
+    x={x}
+    y={y}
+    textAnchor={anchor}
+    className="fill-accent"
+    style={{ fontSize: 11 }}
+    initial={false}
+    animate={{ opacity: state === "ahead" ? 0 : 1 }}
+    transition={{ duration: 0.4 }}
+  >
+    {built.name.replace(" assistant", "")}
+    {built.status && ` · ${built.status.toLowerCase()}`}
+  </motion.text>
+);
+
+const AgentDiagram = ({ items, active }) => {
+  const order = items.map((item) => item.part);
+  const builtIn = (part) => items[order.indexOf(part)].built[0];
   const reduced = useReducedMotion();
   const stateOf = (part) => {
     const i = order.indexOf(part);
@@ -67,7 +86,7 @@ const AgentDiagram = ({ order, active }) => {
 
   return (
     <svg
-      viewBox="0 0 440 330"
+      viewBox="0 -12 440 354"
       className="w-full h-auto"
       role="img"
       aria-label="An agent loop between a question and an answer, connected to knowledge, models, tools, memory, evals and a person, inside guardrails."
@@ -103,8 +122,19 @@ const AgentDiagram = ({ order, active }) => {
       />
       <Box box={[344, 142, 88, 46]} lines={["Answer", "streamed"]} state="drawn" />
 
+      <Tag x={152} y={214} anchor="start" built={builtIn("loop")} state={loop} />
+
       {Object.entries(PARTS).map(([part, p]) => (
         <Box key={part} box={p.box} lines={p.lines} state={stateOf(part)} />
+      ))}
+      {Object.entries(PARTS).map(([part, { box: [x, y, w, h] }]) => (
+        <Tag
+          key={part}
+          x={x + w / 2}
+          y={y < 100 ? y - 8 : y + h + 16}
+          built={builtIn(part)}
+          state={stateOf(part)}
+        />
       ))}
     </svg>
   );

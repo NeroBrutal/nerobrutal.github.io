@@ -702,8 +702,18 @@
         "Embeddings",
         "Hybrid search"
       ],
-      "system": "Government agents, WhatsApp assistant (in testing)",
-      "part": "knowledge"
+      "part": "knowledge",
+      "built": [
+        {
+          "name": "Government agents",
+          "slug": "government-ai-agents"
+        },
+        {
+          "name": "WhatsApp assistant",
+          "slug": "commerce-ai-platform",
+          "status": "In testing"
+        }
+      ]
     },
     {
       "question": "What if a provider goes down?",
@@ -713,8 +723,17 @@
         "Failover",
         "Redis"
       ],
-      "system": "Government agents",
-      "part": "models"
+      "part": "models",
+      "built": [
+        {
+          "name": "Government agents",
+          "slug": "government-ai-agents"
+        }
+      ],
+      "also": {
+        "text": "GitHub's Copilot Fusion also moves a request to a healthy model when one is failing.",
+        "href": "https://github.blog/ai-and-ml/copilot-fusion-1-among-coding-agents-at-one-third-the-cost/"
+      }
     },
     {
       "question": "What can it touch?",
@@ -724,9 +743,14 @@
         "Tool design",
         "Scoped tokens"
       ],
-      "system": "WhatsApp assistant",
-      "status": "In testing",
-      "part": "tools"
+      "part": "tools",
+      "built": [
+        {
+          "name": "WhatsApp assistant",
+          "slug": "commerce-ai-platform",
+          "status": "In testing"
+        }
+      ]
     },
     {
       "question": "What does it remember?",
@@ -736,8 +760,17 @@
         "Compaction",
         "Prompt caching"
       ],
-      "system": "OdooGPT",
-      "part": "memory"
+      "part": "memory",
+      "built": [
+        {
+          "name": "OdooGPT",
+          "slug": "odoogpt"
+        }
+      ],
+      "also": {
+        "text": "Manus also keeps the start of the prompt unchanged, so the cache keeps working.",
+        "href": "https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus"
+      }
     },
     {
       "question": "When does it stop?",
@@ -747,8 +780,13 @@
         "Step limits",
         "Streaming"
       ],
-      "system": "OdooGPT",
-      "part": "loop"
+      "part": "loop",
+      "built": [
+        {
+          "name": "OdooGPT",
+          "slug": "odoogpt"
+        }
+      ]
     },
     {
       "question": "What must it never do?",
@@ -758,8 +796,17 @@
         "Access control",
         "Permissions"
       ],
-      "system": "OdooGPT",
-      "part": "guardrails"
+      "part": "guardrails",
+      "built": [
+        {
+          "name": "OdooGPT",
+          "slug": "odoogpt"
+        }
+      ],
+      "also": {
+        "text": "OpenAI's Codex team also enforces its rules in code, not only in the prompt.",
+        "href": "https://openai.com/index/harness-engineering/"
+      }
     },
     {
       "question": "When does a person take over?",
@@ -769,9 +816,14 @@
         "Hand-over",
         "Failure handling"
       ],
-      "system": "WhatsApp assistant",
-      "status": "In testing",
-      "part": "staff"
+      "part": "staff",
+      "built": [
+        {
+          "name": "WhatsApp assistant",
+          "slug": "commerce-ai-platform",
+          "status": "In testing"
+        }
+      ]
     },
     {
       "question": "How do I know it's right?",
@@ -781,9 +833,18 @@
         "Shadow mode",
         "Cost tracking"
       ],
-      "system": "WhatsApp assistant",
-      "status": "In testing",
-      "part": "evals"
+      "part": "evals",
+      "built": [
+        {
+          "name": "WhatsApp assistant",
+          "slug": "commerce-ai-platform",
+          "status": "In testing"
+        }
+      ],
+      "also": {
+        "text": "Anthropic also keeps the judge separate from the agent doing the work.",
+        "href": "https://www.anthropic.com/research/harness-design-long-running-apps"
+      }
     }
   ]
 }

@@ -34,7 +34,7 @@ export function buildSystemPrompt() {
   const agentEngineering = data.agent_engineering
     .map(
       (a) =>
-        `- ${a.question} ${a.detail} [${a.system}${a.status ? `, ${a.status.toLowerCase()}` : ""}]`,
+        `- ${a.question} ${a.detail} [${a.built.map((b) => b.name + (b.status ? ` (${b.status.toLowerCase()})` : "")).join(", ")}]`,
     )
     .join("\n");
 
