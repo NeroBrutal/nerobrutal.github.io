@@ -16,6 +16,11 @@
     "Multi-LLM Orchestration",
     "Enterprise AI Integration"
   ],
+  "hero": {
+    "role": "Forward Deployed AI Engineer",
+    "headline": "I put AI agents into production for government and business.",
+    "summary": "I build the agents, and the backends, data and servers they run on. The one on this page is real: ask it anything about my work."
+  },
   "socialLinks": {
     "linkedin": "https://www.linkedin.com/in/mohamed-rashidh-bb948121b",
     "github": "https://github.com/NeroBrutal",

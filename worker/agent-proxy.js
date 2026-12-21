@@ -9,8 +9,51 @@ import { handleContact } from "./contact.js";
 
 const MODEL = "openai/gpt-4o-mini";
 const MAX_MESSAGES = 24;
-const MAX_CHARS_PER_MESSAGE = 1000;
-const MAX_REPLY_TOKENS = 400;
+const MAX_CHARS = { user: 1000, assistant: 4000 };
+const MAX_REPLY_TOKENS = 500;
+
+const STUDY_SLUGS = data.case_studies.map((s) => s.slug);
+const FACTS = {
+  caseStudies: data.case_studies.length,
+  jobs: data.sections.work_experience.items.length,
+};
+
+// The model answers in this shape, so the site can link the case studies an
+// answer drew on. Slugs are checked again below.
+const REPLY_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "portfolio_reply",
+    strict: true,
+    schema: {
+      type: "object",
+      properties: {
+        reply: { type: "string", description: "The answer, in plain text without Markdown." },
+        sources: {
+          type: "array",
+          items: { type: "string", enum: STUDY_SLUGS },
+          description: "Case studies whose facts the answer uses, most relevant first. Empty if none.",
+        },
+      },
+      required: ["reply", "sources"],
+      additionalProperties: false,
+    },
+  },
+};
+const SOURCE_GUIDE = `CASE STUDY IDS (for "sources" only, never write them in the reply)\n${data.case_studies
+  .map((s) => `${s.slug}: ${s.title}`)
+  .join("\n")}`;
+
+function parseReply(content) {
+  try {
+    const { reply, sources } = JSON.parse(content);
+    if (typeof reply !== "string" || !reply.trim()) return null;
+    const known = Array.isArray(sources) ? sources.filter((s) => STUDY_SLUGS.includes(s)) : [];
+    return { reply: reply.trim(), sources: [...new Set(known)].slice(0, 2) };
+  } catch {
+    return null; // cut off by the token cap, or not JSON
+  }
+}
 
 function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "https://rashidh.com")
@@ -47,7 +90,7 @@ function validMessages(messages) {
         (m.role === "user" || m.role === "assistant") &&
         typeof m.content === "string" &&
         m.content.length > 0 &&
-        m.content.length <= MAX_CHARS_PER_MESSAGE,
+        m.content.length <= MAX_CHARS[m.role],
     ) &&
     messages[messages.length - 1].role === "user"
   );
@@ -84,6 +127,13 @@ export default {
       return json({ error: "Invalid messages" }, 400, origin);
     }
 
+    if (env.CHAT_LIMIT) {
+      const key = request.headers.get("CF-Connecting-IP") || "unknown";
+      const { success } = await env.CHAT_LIMIT.limit({ key });
+      if (!success) return json({ error: "Too many questions" }, 429, origin);
+    }
+
+    const startedAt = Date.now();
     const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -95,19 +145,32 @@ export default {
       body: JSON.stringify({
         model: MODEL,
         max_tokens: MAX_REPLY_TOKENS,
+        response_format: REPLY_FORMAT,
         messages: [
-          { role: "system", content: buildSystemPrompt() },
+          { role: "system", content: `${buildSystemPrompt()}\n\n${SOURCE_GUIDE}` },
           ...messages.map(({ role, content }) => ({ role, content })),
         ],
       }),
     });
 
     if (!upstream.ok) {
+      console.error("OpenRouter error:", upstream.status);
       return json({ error: "Upstream error" }, 502, origin);
     }
 
     const result = await upstream.json();
-    const reply = result.choices?.[0]?.message?.content?.trim() || "";
-    return json({ reply }, 200, origin);
+    const parsed = parseReply(result.choices?.[0]?.message?.content || "");
+    if (!parsed) return json({ error: "Unreadable reply" }, 502, origin);
+
+    // What really happened, for the panel on the first screen.
+    const trace = {
+      model: MODEL.split("/").pop(),
+      ms: Date.now() - startedAt,
+      inputTokens: result.usage?.prompt_tokens ?? null,
+      outputTokens: result.usage?.completion_tokens ?? null,
+      facts: FACTS,
+      sources: parsed.sources,
+    };
+    return json({ reply: parsed.reply, trace }, 200, origin);
   },
 };

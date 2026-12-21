@@ -27,8 +27,8 @@ const AgentEngineering = () => {
         </p>
       </div>
 
-      <div className="lg:grid lg:grid-cols-2 lg:gap-x-16">
-        <div className="z-10 -mx-4 px-4 py-3 bg-bg lg:mx-0 lg:p-0 lg:bg-transparent [@media(min-height:640px)]:sticky top-16 lg:top-[calc(50vh-13rem)] lg:self-start border-b border-border lg:border-0">
+      <div id="agent-steps" className="lg:grid lg:grid-cols-2 lg:gap-x-16">
+        <div id="agent-diagram" className="z-10 -mx-4 px-4 py-3 bg-bg lg:mx-0 lg:p-0 lg:bg-transparent [@media(min-height:640px)]:sticky top-16 lg:top-[calc(50vh-13rem)] lg:self-start border-b border-border lg:border-0">
           <div className="max-w-md mx-auto lg:max-w-none lg:glass-panel lg:p-6">
             <AgentDiagram items={items} active={active} />
           </div>

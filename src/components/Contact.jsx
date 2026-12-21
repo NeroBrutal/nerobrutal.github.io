@@ -97,6 +97,7 @@ const Contact = () => {
 
         {/* Form panel */}
         <motion.div
+          id="contact-form"
           className="md:col-span-3 glass-panel p-8"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

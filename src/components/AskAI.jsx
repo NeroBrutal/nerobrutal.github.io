@@ -2,12 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { HiOutlinePaperAirplane } from "react-icons/hi";
 import data from "../data/data.json";
-import { WORKER_URL } from "../lib/workerUrl";
-
-// Same backend contract as the retired mascot chat: the model, system prompt
-// and OpenRouter key all live server-side in worker/agent-proxy.js — this
-// component only ever sees the Worker's URL and the conversation so far.
-const MAX_MESSAGES_PER_SESSION = 24;
+import useAgentChat, { ask } from "../lib/agentChat";
 
 const STARTER_PROMPTS = [
   "What does he do?",
@@ -16,59 +11,17 @@ const STARTER_PROMPTS = [
 ];
 
 const AskAI = () => {
-  const [messages, setMessages] = useState([]);
+  const { messages, loading } = useAgentChat();
   const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
   const listRef = useRef(null);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
   }, [messages, loading]);
 
-  const send = async (text) => {
-    const question = text.trim();
-    if (!question || loading) return;
-    if (messages.length >= MAX_MESSAGES_PER_SESSION) {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content:
-            "We've hit this session's message limit — refresh the page to keep chatting, or use the contact form below for anything more.",
-        },
-      ]);
-      return;
-    }
-
-    const nextMessages = [...messages, { role: "user", content: question }];
-    setMessages(nextMessages);
+  const send = (text) => {
+    ask(text);
     setInput("");
-    setLoading(true);
-
-    try {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
-      });
-
-      if (!res.ok) throw new Error(`Agent error: ${res.status}`);
-      const data_ = await res.json();
-      const reply =
-        data_.reply || "Sorry, I couldn't come up with an answer to that.";
-      setMessages((m) => [...m, { role: "assistant", content: reply }]);
-    } catch {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content:
-            "Something went wrong reaching the agent just now — mind trying again in a moment?",
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
   };
 
   return (
@@ -145,6 +98,8 @@ const AskAI = () => {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            maxLength={500}
+            aria-label="Your question"
             placeholder={`Ask about ${data.name.split(" ")[0]}'s work...`}
             className="flex-1 bg-surface border border-border rounded-lg px-3 py-2.5 text-sm text-text placeholder:text-muted outline-none focus:border-accent/60"
           />

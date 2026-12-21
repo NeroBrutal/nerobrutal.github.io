@@ -14,6 +14,7 @@ import Skills from "./components/Skills";
 import OtherWork from "./components/OtherWork";
 import AskAI from "./components/AskAI";
 import Contact from "./components/Contact";
+import RequestLine from "./components/RequestLine";
 import ScrollProgress from "./components/ScrollProgress";
 import CommandPalette from "./components/CommandPalette";
 
@@ -27,7 +28,8 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="relative">
+    <div className="relative isolate">
+      <RequestLine />
       <ScrollProgress />
       <Navbar />
       <CommandPalette />
