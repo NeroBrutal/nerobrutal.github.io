@@ -6,10 +6,12 @@ import {
   FaInstagram,
   FaLinkedin,
   FaGithub,
+  FaWhatsapp,
 } from "react-icons/fa";
 import { HiOutlineLocationMarker, HiOutlinePaperAirplane } from "react-icons/hi";
 import data from "../data/data.json";
 import { WORKER_URL } from "../lib/workerUrl";
+import { WHATSAPP_URL } from "../lib/whatsapp";
 import MagneticButton from "./MagneticButton";
 
 const inputClass =
@@ -77,6 +79,17 @@ const Contact = () => {
               <HiOutlineLocationMarker className="text-accent" />
               {data.location}
             </div>
+            {WHATSAPP_URL && (
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline-cosmic w-full mt-6 !px-4"
+              >
+                <FaWhatsapp size={18} aria-hidden="true" />
+                Chat on WhatsApp
+              </a>
+            )}
           </div>
 
           <div className="flex gap-3 mt-8">

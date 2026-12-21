@@ -8,6 +8,7 @@ import {
   HiOutlineExternalLink,
 } from "react-icons/hi";
 import data from "../data/data.json";
+import { WHATSAPP_URL } from "../lib/whatsapp";
 
 const isExternal = (href) => !/^[#/]/.test(href);
 
@@ -75,6 +76,17 @@ function buildItems() {
     external: true,
     action: () => go(url),
   }));
+
+  if (WHATSAPP_URL) {
+    connect.unshift({
+      id: "whatsapp",
+      group: "Connect",
+      label: "Chat on WhatsApp",
+      hint: "Opens in a new tab",
+      external: true,
+      action: () => go(WHATSAPP_URL),
+    });
+  }
 
   return [...navigate, ...caseStudies, ...agents, ...projects, ...connect];
 }
