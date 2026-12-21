@@ -20,7 +20,15 @@ const go = (href) => {
 };
 
 function buildItems() {
-  const navigate = data.navbar.map((item) => ({
+  // Every section, including the ones the top menu leaves out.
+  const navigate = [
+    { name: "Home", href: "#main" },
+    ...data.navbar,
+    { name: "Skills", href: "#skills" },
+    { name: "Education", href: "#education" },
+    { name: "How I Work", href: "#how-i-work" },
+    { name: "Other Work", href: "#projects" },
+  ].map((item) => ({
     id: `nav-${item.name}`,
     group: "Navigate",
     label: item.name,
@@ -42,7 +50,10 @@ function buildItems() {
     group: "Case Studies",
     label: study.title,
     hint: study.org,
-    action: () => go(`#${study.slug}`),
+    action: () =>
+      window.dispatchEvent(
+        new CustomEvent("open-case-study", { detail: study.slug })
+      ),
   }));
 
   const projects = data.projects.map((project) => ({

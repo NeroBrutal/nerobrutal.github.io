@@ -33,8 +33,8 @@ const Contact = () => {
         {/* Info panel */}
         <motion.div
           className="md:col-span-2 glass-panel p-8 flex flex-col justify-between"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
@@ -75,8 +75,8 @@ const Contact = () => {
         {/* Form panel */}
         <motion.div
           className="md:col-span-3 glass-panel p-8"
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >

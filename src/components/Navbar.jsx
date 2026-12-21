@@ -1,64 +1,55 @@
 /* eslint-disable no-unused-vars */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import data from "../data/data.json";
 
-import { AiOutlineMail, AiOutlineHome } from "react-icons/ai";
-import { BsPerson } from "react-icons/bs";
-import { BiCodeAlt } from "react-icons/bi";
+import { AiOutlineMail } from "react-icons/ai";
+import { HiOutlineMenu, HiOutlineX, HiOutlineViewGrid } from "react-icons/hi";
 import {
-  HiOutlineMenu,
-  HiOutlineX,
-  HiOutlineViewGrid,
-  HiOutlineAcademicCap,
-} from "react-icons/hi";
-import { HiOutlineCommandLine, HiOutlineSparkles } from "react-icons/hi2";
+  HiOutlineBriefcase,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlineCommandLine,
+  HiOutlineCpuChip,
+  HiOutlineDocumentText,
+  HiOutlineGlobeAlt,
+  HiOutlineSparkles,
+} from "react-icons/hi2";
+import useActiveOnScroll from "../lib/useActiveOnScroll";
 import ThemeToggle from "./ThemeToggle";
 
-// EngineeringIcon / AppsIcon map to react-icons equivalents; the names come
-// straight from data.json's navbar entries.
+// Names come straight from data.json's navbar entries.
 const iconMap = {
   AiOutlineMail,
-  BsPerson,
-  BiCodeAlt,
-  EngineeringIcon: AiOutlineHome,
-  AppsIcon: HiOutlineViewGrid,
-  AcademicCapIcon: HiOutlineAcademicCap,
+  HiOutlineBriefcase,
+  HiOutlineChatBubbleLeftRight,
+  HiOutlineCpuChip,
+  HiOutlineDocumentText,
+  HiOutlineGlobeAlt,
   HiOutlineSparkles,
+  HiOutlineViewGrid,
 };
 
 const isExternal = (href) => !href.startsWith("#");
 
+// Sections in page order. One without a menu entry counts towards the entry
+// before it; `from` starts an entry earlier than the place it links to.
+const sectionItems = data.navbar.filter((item) => !isExternal(item.href));
+const askItem = data.navbar.find((item) => item.button);
+
 const Navbar = () => {
   const [nav, setNav] = useState(false);
-  const [activeHref, setActiveHref] = useState("#main");
   const [scrolled, setScrolled] = useState(false);
   const navbarItems = data.navbar;
+
+  const getSections = useCallback(
+    () => sectionItems.map((i) => document.querySelector(i.from || i.href)),
+    []
+  );
+  const activeHref = sectionItems[useActiveOnScroll(getSections)]?.href;
 
   const handleNav = () => setNav(!nav);
   const openPalette = () =>
     window.dispatchEvent(new Event("toggle-command-palette"));
-
-  // Highlight whichever section is currently most in view.
-  useEffect(() => {
-    const sections = navbarItems
-      .filter((item) => !isExternal(item.href))
-      .map((item) => document.querySelector(item.href))
-      .filter(Boolean);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const mostVisible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (mostVisible) setActiveHref(`#${mostVisible.target.id}`);
-      },
-      { rootMargin: "-45% 0px -45% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, [navbarItems]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -88,8 +79,9 @@ const Navbar = () => {
         </a>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-1">
           {navbarItems.map((item, index) => {
+            if (item.button) return null;
             const active = activeHref === item.href;
             return (
               <a
@@ -97,7 +89,8 @@ const Navbar = () => {
                 href={item.href}
                 target={isExternal(item.href) ? "_blank" : undefined}
                 rel={isExternal(item.href) ? "noopener noreferrer" : undefined}
-                className="relative px-3 py-2 text-sm font-medium text-muted hover:text-text transition-colors"
+                aria-current={active ? "true" : undefined}
+                className="relative whitespace-nowrap px-3 py-2 text-sm font-medium text-muted hover:text-text transition-colors"
               >
                 {active && (
                   <motion.span
@@ -114,12 +107,25 @@ const Navbar = () => {
 
         {/* Right controls */}
         <div className="flex items-center gap-2">
+          <a
+            href={askItem.href}
+            aria-current={activeHref === askItem.href ? "true" : undefined}
+            className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 h-9 text-xs font-semibold transition-colors ${
+              activeHref === askItem.href
+                ? "bg-accent text-bg border-accent"
+                : "text-accent border-accent/40 hover:bg-accent/10"
+            }`}
+          >
+            <HiOutlineChatBubbleLeftRight size={14} />
+            {askItem.name}
+          </a>
+
           <button
             onClick={openPalette}
             className="hidden sm:flex items-center gap-2 glass-pill pl-3 pr-2 py-1.5 text-xs text-muted hover:border-accent/40 hover:text-text transition-colors"
           >
             <HiOutlineCommandLine size={14} />
-            Search
+            <span className="lg:hidden xl:inline">Search</span>
             <kbd className="text-[10px] border border-border rounded px-1.5 py-0.5">
               ⌘K
             </kbd>
@@ -137,7 +143,7 @@ const Navbar = () => {
 
           <button
             aria-label={nav ? "Close menu" : "Open menu"}
-            className="md:hidden glass-pill w-9 h-9 flex items-center justify-center text-text"
+            className="lg:hidden glass-pill w-9 h-9 flex items-center justify-center text-text"
             onClick={handleNav}
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -165,7 +171,7 @@ const Navbar = () => {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="md:hidden overflow-hidden bg-surface/95 backdrop-blur-xl border-b border-border"
+            className="lg:hidden overflow-hidden bg-surface/95 backdrop-blur-xl border-b border-border"
           >
             <div className="px-4 py-3 flex flex-col gap-1">
               {navbarItems.map((item, index) => {

@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Main from "./components/Main";
 import ImpactStats from "./components/ImpactStats";
@@ -17,6 +18,7 @@ import CommandPalette from "./components/CommandPalette";
 
 function App() {
   return (
+    <MotionConfig reducedMotion="user">
     <div className="relative">
       <ScrollProgress />
       <Navbar />
@@ -35,6 +37,7 @@ function App() {
       <AskAI />
       <Contact />
     </div>
+    </MotionConfig>
   );
 }
 

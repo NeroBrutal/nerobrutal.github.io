@@ -1,6 +1,11 @@
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { HiOutlineArrowLeft, HiOutlineArrowRight, HiOutlineChevronDown } from "react-icons/hi";
 import data from "../data/data.json";
+import useMediaQuery from "../lib/useMediaQuery";
 import BrowserFrame from "./BrowserFrame";
+
+/* eslint-disable react/prop-types */
 
 // Small, honest architecture diagrams — boxes and arrows showing the actual
 // data flow each case study describes, not decoration.
@@ -230,30 +235,20 @@ const DIAGRAMS = {
   web: WebDiagram,
 };
 
-const CaseStudy = ({ study, index }) => {
+const studies = data.case_studies;
+const groups = [...new Set(studies.map((s) => s.group))];
+const indexOf = (slug) => studies.findIndex((s) => s.slug === slug);
+const number = (i) => String(i + 1).padStart(2, "0");
+const slugFromHash = () => {
+  const slug = window.location.hash.slice(1);
+  return indexOf(slug) >= 0 ? slug : null;
+};
+
+const StudyBody = ({ study }) => {
   const Diagram = DIAGRAMS[study.diagram];
 
   return (
-    <motion.article
-      id={study.slug}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
-      className="glass-panel p-6 sm:p-10"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-6">
-        <h3 className="text-xl sm:text-2xl font-display font-semibold text-text">
-          <span className="font-mono text-accent/60 mr-2">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-          {study.title}
-        </h3>
-        <p className="font-mono text-xs sm:text-sm text-muted whitespace-nowrap">
-          {study.org} · {study.timeframe}
-        </p>
-      </div>
-
+    <>
       <div className="max-w-prose">
         <p className="text-sm sm:text-base text-text/90 leading-relaxed mb-6">
           <span className="text-accent font-semibold">The problem. </span>
@@ -262,7 +257,7 @@ const CaseStudy = ({ study, index }) => {
       </div>
 
       {Diagram && (
-        <div className="my-8 rounded-xl border border-border bg-bg/40 p-4 sm:p-6">
+        <div className="my-8 rounded-xl border border-border bg-bg/40 p-4 sm:p-6 overflow-x-auto [&_svg]:min-w-[34rem]">
           <Diagram />
         </div>
       )}
@@ -320,30 +315,33 @@ const CaseStudy = ({ study, index }) => {
           </div>
         )}
       </div>
-    </motion.article>
+    </>
   );
 };
 
-const CaseStudies = () => {
-  const studies = data.case_studies;
-  const groups = [...new Set(studies.map((s) => s.group))];
+const Meta = ({ study }) => (
+  <p className="font-mono text-xs text-muted">
+    {study.org} · {study.timeframe}
+  </p>
+);
+
+// Wide screens: the list stays beside the one study being read.
+const Reader = ({ slug }) => {
+  const reduced = useReducedMotion();
+  const index = Math.max(indexOf(slug), 0);
+  const study = studies[index];
+  const prev = studies[index - 1];
+  const next = studies[index + 1];
 
   return (
-    <section id="case-studies" className="relative max-w-screen-lg mx-auto px-4 md:px-8 py-24">
-      <div className="text-center mb-14">
-        <span className="eyebrow">How the work actually went</span>
-        <h1 className="section-title">Case Studies</h1>
-      </div>
-
+    <div className="grid grid-cols-[17rem_1fr] gap-x-10 items-start">
       <nav
         aria-label="Case studies"
-        className="grid sm:grid-cols-2 gap-x-10 gap-y-8 mb-14"
+        className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto"
       >
         {groups.map((group) => (
-          <div key={group}>
-            <h2 className="text-sm font-semibold text-text pb-3 border-b border-border">
-              {group}
-            </h2>
+          <div key={group} className="mb-7 last:mb-0">
+            <h2 className="text-sm font-semibold text-text pb-2 pl-4">{group}</h2>
             <ul>
               {studies.map(
                 (s, i) =>
@@ -351,11 +349,14 @@ const CaseStudies = () => {
                     <li key={s.slug}>
                       <a
                         href={`#${s.slug}`}
-                        className="flex gap-3 py-2 text-sm text-muted hover:text-accent transition-colors"
+                        aria-current={i === index ? "true" : undefined}
+                        className={`flex gap-3 border-l-2 pl-4 pr-2 py-2.5 text-sm leading-snug transition-colors ${
+                          i === index
+                            ? "border-accent bg-accent/10 text-text font-medium"
+                            : "border-border text-muted hover:text-text hover:border-border-bright"
+                        }`}
                       >
-                        <span className="font-mono text-accent">
-                          {String(i + 1).padStart(2, "0")}
-                        </span>
+                        <span className="font-mono text-accent">{number(i)}</span>
                         {s.title}
                       </a>
                     </li>
@@ -366,10 +367,180 @@ const CaseStudies = () => {
         ))}
       </nav>
 
-      <div className="flex flex-col gap-10">
-        {studies.map((study, i) => (
-          <CaseStudy key={study.slug} study={study} index={i} />
-        ))}
+      <motion.article
+        key={study.slug}
+        aria-labelledby="study-title"
+        initial={reduced ? false : { opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="glass-panel p-10 min-w-0"
+      >
+        <header className="mb-6">
+          <h3
+            id="study-title"
+            tabIndex={-1}
+            className="text-2xl font-display font-semibold text-text mb-2 outline-none [text-wrap:balance]"
+          >
+            {study.title}
+          </h3>
+          <Meta study={study} />
+        </header>
+
+        <StudyBody study={study} />
+
+        <div className="mt-10 pt-6 border-t border-border flex justify-between gap-6 text-sm">
+          {prev ? (
+            <a href={`#${prev.slug}`} className="group flex items-center gap-3 text-muted hover:text-accent transition-colors">
+              <HiOutlineArrowLeft className="shrink-0" size={16} />
+              <span>
+                <span className="block text-xs">Previous</span>
+                <span className="text-text group-hover:text-accent transition-colors">{prev.title}</span>
+              </span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={`#${next.slug}`} className="group flex items-center gap-3 text-right text-muted hover:text-accent transition-colors">
+              <span>
+                <span className="block text-xs">Next</span>
+                <span className="text-text group-hover:text-accent transition-colors">{next.title}</span>
+              </span>
+              <HiOutlineArrowRight className="shrink-0" size={16} />
+            </a>
+          )}
+        </div>
+      </motion.article>
+    </div>
+  );
+};
+
+// Phones and tablets: cards that open in place, one at a time.
+const Cards = ({ slug, onToggle }) =>
+  groups.map((group) => (
+    <div key={group} className="mb-10 last:mb-0">
+      <h2 className="text-sm font-semibold text-text mb-3">{group}</h2>
+      <div className="flex flex-col gap-3">
+        {studies.map((s, i) => {
+          if (s.group !== group) return null;
+          const open = s.slug === slug;
+          return (
+            <article key={s.slug} data-study={s.slug} className="glass-panel">
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  aria-controls={`${s.slug}-body`}
+                  onClick={() => onToggle(open ? null : s.slug)}
+                  className="w-full flex items-start gap-3 p-5 text-left"
+                >
+                  <span className="font-mono text-sm text-accent pt-0.5">{number(i)}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-base font-semibold text-text leading-snug mb-1">{s.title}</span>
+                    <span className="block font-mono font-normal text-xs text-muted">
+                      {s.org} · {s.timeframe}
+                    </span>
+                  </span>
+                  <HiOutlineChevronDown
+                    size={18}
+                    className={`shrink-0 mt-1 text-muted transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </h3>
+              <div id={`${s.slug}-body`} hidden={!open} className="px-5 pb-6">
+                {open && <StudyBody study={s} />}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  ));
+
+const CaseStudies = () => {
+  const wide = useMediaQuery("(min-width: 1024px)");
+  const [slug, setSlug] = useState(slugFromHash);
+  const section = useRef(null);
+  const content = useRef(null);
+  // Set when a study should be brought into view after it renders.
+  const reveal = useRef(slug !== null);
+
+  const open = useCallback((next, { push = true } = {}) => {
+    reveal.current = next !== null;
+    setSlug(next);
+    if (push && next && window.location.hash !== `#${next}`) {
+      window.history.pushState(null, "", `#${next}`);
+    }
+  }, []);
+
+  // Links to a study work from anywhere on the page, even though only the
+  // chosen study is in the document.
+  useEffect(() => {
+    const onClick = (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      const target = e.target.closest?.('a[href^="#"]')?.getAttribute("href").slice(1);
+      if (!target || indexOf(target) < 0) return;
+      e.preventDefault();
+      open(target);
+      show(target);
+    };
+    const onOpen = (e) => {
+      open(e.detail);
+      show(e.detail);
+    };
+    const onHistory = () => {
+      const target = slugFromHash();
+      if (!target) return;
+      open(target, { push: false });
+      show(target);
+    };
+    // Waits for the study to render, then scrolls to it and moves focus there.
+    const show = (target) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!reveal.current) return;
+          reveal.current = false;
+          const card = section.current?.querySelector(`[data-study="${target}"]`);
+          (card || content.current)?.scrollIntoView({ block: "start" });
+          section.current?.querySelector("#study-title")?.focus({ preventScroll: true });
+        })
+      );
+
+    if (reveal.current) show(slugFromHash());
+    document.addEventListener("click", onClick);
+    window.addEventListener("open-case-study", onOpen);
+    window.addEventListener("popstate", onHistory);
+    window.addEventListener("hashchange", onHistory);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("open-case-study", onOpen);
+      window.removeEventListener("popstate", onHistory);
+      window.removeEventListener("hashchange", onHistory);
+    };
+  }, [open]);
+
+  return (
+    <section id="case-studies" ref={section} className="relative max-w-6xl mx-auto px-4 md:px-8 py-24">
+      <div className="text-center mb-14">
+        <span className="eyebrow">How the work actually went</span>
+        <h1 className="section-title">Case Studies</h1>
+      </div>
+
+      <div ref={content} className="scroll-mt-4">
+        {wide ? (
+          <Reader slug={slug} />
+        ) : (
+          <Cards
+            slug={slug}
+            onToggle={(next) => {
+              if (next) {
+                window.dispatchEvent(new CustomEvent("open-case-study", { detail: next }));
+              } else {
+                open(null);
+              }
+            }}
+          />
+        )}
       </div>
     </section>
   );

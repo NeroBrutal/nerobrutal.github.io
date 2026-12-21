@@ -25,14 +25,14 @@
   },
   "navbar": [
     {
-      "name": "Home",
-      "icon": "EngineeringIcon",
-      "href": "#main"
+      "name": "What I Build",
+      "icon": "HiOutlineViewGrid",
+      "href": "#what-i-build"
     },
     {
-      "name": "Work",
-      "icon": "AppsIcon",
-      "href": "#work_experience"
+      "name": "Agents",
+      "icon": "HiOutlineCpuChip",
+      "href": "#agents"
     },
     {
       "name": "Case Studies",
@@ -40,24 +40,31 @@
       "href": "#case-studies"
     },
     {
-      "name": "Skills",
-      "icon": "BiCodeAlt",
-      "href": "#skills"
+      "name": "Experience",
+      "icon": "HiOutlineBriefcase",
+      "href": "#work_experience",
+      "from": "#work"
     },
     {
-      "name": "Education",
-      "icon": "AcademicCapIcon",
-      "href": "#education"
+      "name": "Websites",
+      "icon": "HiOutlineGlobeAlt",
+      "href": "#live-work"
     },
     {
-      "name": "Resume",
-      "icon": "BsPerson",
-      "href": "https://drive.google.com/file/d/1PgGIhegiMTFab6Wul8kwFWtz2vcaZDEg/view?usp=sharing"
+      "name": "Ask AI",
+      "icon": "HiOutlineChatBubbleLeftRight",
+      "href": "#ask-ai",
+      "button": true
     },
     {
       "name": "Contact",
       "icon": "AiOutlineMail",
       "href": "#contact"
+    },
+    {
+      "name": "Resume",
+      "icon": "HiOutlineDocumentText",
+      "href": "https://drive.google.com/file/d/1PgGIhegiMTFab6Wul8kwFWtz2vcaZDEg/view?usp=sharing"
     }
   ],
   "impact": [
@@ -688,6 +695,28 @@
   ],
   "agent_engineering": [
     {
+      "question": "What does it know?",
+      "detail": "The government agents re-index documents on their own when the source changes. The WhatsApp assistant searches by meaning and by spelling together, and keeps working on spelling alone if the embedding service is down.",
+      "topics": [
+        "RAG",
+        "Embeddings",
+        "Hybrid search"
+      ],
+      "system": "Government agents, WhatsApp assistant (in testing)",
+      "part": "knowledge"
+    },
+    {
+      "question": "What if a provider goes down?",
+      "detail": "One orchestration layer sits in front of OpenAI, Anthropic, Google Gemini and others. When a provider fails, requests move to another, which kept the government agents answering during outages.",
+      "topics": [
+        "Multi-LLM routing",
+        "Failover",
+        "Redis"
+      ],
+      "system": "Government agents",
+      "part": "models"
+    },
+    {
       "question": "What can it touch?",
       "detail": "The WhatsApp assistant reaches the store only through an MCP server I wrote inside the NestJS backend. No tool lets the model choose which customer or store it is acting for. That comes from a token that lasts 15 minutes.",
       "topics": [
@@ -696,17 +725,8 @@
         "Scoped tokens"
       ],
       "system": "WhatsApp assistant",
-      "status": "In testing"
-    },
-    {
-      "question": "What does it know?",
-      "detail": "The government agents re-index documents on their own when the source changes. The WhatsApp assistant searches by meaning and by spelling together, and keeps working on spelling alone if the embedding service is down.",
-      "topics": [
-        "RAG",
-        "Embeddings",
-        "Hybrid search"
-      ],
-      "system": "Government agents, WhatsApp assistant (in testing)"
+      "status": "In testing",
+      "part": "tools"
     },
     {
       "question": "What does it remember?",
@@ -716,7 +736,8 @@
         "Compaction",
         "Prompt caching"
       ],
-      "system": "OdooGPT"
+      "system": "OdooGPT",
+      "part": "memory"
     },
     {
       "question": "When does it stop?",
@@ -726,7 +747,8 @@
         "Step limits",
         "Streaming"
       ],
-      "system": "OdooGPT"
+      "system": "OdooGPT",
+      "part": "loop"
     },
     {
       "question": "What must it never do?",
@@ -736,7 +758,8 @@
         "Access control",
         "Permissions"
       ],
-      "system": "OdooGPT"
+      "system": "OdooGPT",
+      "part": "guardrails"
     },
     {
       "question": "When does a person take over?",
@@ -747,17 +770,8 @@
         "Failure handling"
       ],
       "system": "WhatsApp assistant",
-      "status": "In testing"
-    },
-    {
-      "question": "What if a provider goes down?",
-      "detail": "One orchestration layer sits in front of OpenAI, Anthropic, Google Gemini and others. When a provider fails, requests move to another, which kept the government agents answering during outages.",
-      "topics": [
-        "Multi-LLM routing",
-        "Failover",
-        "Redis"
-      ],
-      "system": "Government agents"
+      "status": "In testing",
+      "part": "staff"
     },
     {
       "question": "How do I know it's right?",
@@ -768,7 +782,8 @@
         "Cost tracking"
       ],
       "system": "WhatsApp assistant",
-      "status": "In testing"
+      "status": "In testing",
+      "part": "evals"
     }
   ]
 }
