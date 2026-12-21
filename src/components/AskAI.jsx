@@ -7,7 +7,10 @@ import data from "../data/data.json";
 // and OpenRouter key all live server-side in worker/agent-proxy.js — this
 // component only ever sees the Worker's URL and the conversation so far.
 const MAX_MESSAGES_PER_SESSION = 24;
-const AGENT_ENDPOINT = import.meta.env.PUBLIC_AGENT_ENDPOINT;
+// The address is public, so it has a default: a build without a .env still works.
+const AGENT_ENDPOINT =
+  import.meta.env.PUBLIC_AGENT_ENDPOINT ||
+  "https://rashidh-agent-proxy.rashidh.workers.dev";
 
 const STARTER_PROMPTS = [
   "What does he do?",

@@ -29,12 +29,20 @@ function buildItems() {
     action: () => go(item.href),
   }));
 
+  const agents = data.agent_engineering.map((item) => ({
+    id: `agents-${item.question}`,
+    group: "How I Build Agents",
+    label: item.question,
+    hint: item.topics[0],
+    action: () => go("#agents"),
+  }));
+
   const caseStudies = data.case_studies.map((study) => ({
     id: `case-study-${study.slug}`,
     group: "Case Studies",
     label: study.title,
     hint: study.org,
-    action: () => go("#case-studies"),
+    action: () => go(`#${study.slug}`),
   }));
 
   const projects = data.projects.map((project) => ({
@@ -54,7 +62,7 @@ function buildItems() {
     action: () => go(url),
   }));
 
-  return [...navigate, ...caseStudies, ...projects, ...connect];
+  return [...navigate, ...caseStudies, ...agents, ...projects, ...connect];
 }
 
 export default function CommandPalette() {

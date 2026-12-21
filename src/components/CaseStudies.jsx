@@ -95,7 +95,7 @@ function CommerceDiagram() {
 
       <Node x={420} y={88} w={140} h={44} lines={["Odoo ERP", "operational backbone"]} emphasis />
 
-      <Node x={420} y={16} w={140} h={44} lines={["OdooGPT"]} />
+      <Node x={420} y={16} w={140} h={44} lines={["Support staff", "hand-over"]} />
       <Node x={420} y={160} w={140} h={44} lines={["Order sync", "for the voice agent"]} />
 
       <Arrow x1={140} y1={33} x2={208} y2={95} />
@@ -103,7 +103,7 @@ function CommerceDiagram() {
       <Arrow x1={140} y1={187} x2={208} y2={125} />
 
       <Arrow x1={360} y1={100} x2={418} y2={105} />
-      <Arrow x1={490} y1={88} x2={490} y2={60} />
+      <Arrow x1={360} y1={90} x2={418} y2={45} />
       <Arrow x1={490} y1={132} x2={490} y2={160} />
     </svg>
   );
@@ -178,7 +178,51 @@ function InfraDiagram() {
   );
 }
 
+function ArabyDiagram() {
+  return (
+    <svg viewBox="0 0 600 220" className="w-full h-auto">
+      <ArrowDefs />
+      <Node x={10} y={36} w={120} h={44} lines={["Government", "AI agents"]} />
+      <Node x={10} y={140} w={120} h={44} lines={["Content platform", "script to video"]} />
+
+      <Node x={195} y={60} w={170} h={100} lines={["Orchestration API", "FastAPI on AWS", "switching · fallback", "tools · compaction"]} emphasis />
+
+      <Node x={430} y={12} w={160} h={44} lines={["Chat models", "OpenAI · Claude · Gemini"]} />
+      <Node x={430} y={88} w={160} h={44} lines={["Image, voice, video", "Replicate · SDXL · Fal.ai"]} />
+      <Node x={430} y={164} w={160} h={44} lines={["Redis", "streaming · cache"]} emphasis />
+
+      <Arrow x1={130} y1={58} x2={193} y2={92} />
+      <Arrow x1={130} y1={162} x2={193} y2={128} />
+      <Arrow x1={365} y1={85} x2={428} y2={38} />
+      <Arrow x1={365} y1={110} x2={428} y2={110} />
+      <Arrow x1={365} y1={135} x2={428} y2={182} />
+    </svg>
+  );
+}
+
+function OdooGptDiagram() {
+  return (
+    <svg viewBox="0 0 600 220" className="w-full h-auto">
+      <ArrowDefs />
+      <Node x={10} y={88} w={110} h={44} lines={["Question", "plain language"]} />
+
+      <Node x={175} y={65} w={150} h={90} lines={["Agent loop", "picks the next tool", "16 steps by default"]} emphasis />
+
+      <Node x={390} y={12} w={200} h={44} lines={["Check models and fields", "against the live schema"]} />
+      <Node x={390} y={88} w={200} h={44} lines={["Read-only queries", "with the user's permissions"]} emphasis />
+      <Node x={390} y={164} w={200} h={44} lines={["Answer", "or Excel · PDF · PowerPoint"]} />
+
+      <Arrow x1={120} y1={110} x2={173} y2={110} />
+      <Arrow x1={325} y1={85} x2={388} y2={38} />
+      <Arrow x1={325} y1={110} x2={388} y2={110} />
+      <Arrow x1={325} y1={135} x2={388} y2={182} />
+    </svg>
+  );
+}
+
 const DIAGRAMS = {
+  araby: ArabyDiagram,
+  odoogpt: OdooGptDiagram,
   orchestration: OrchestrationDiagram,
   platform: PlatformDiagram,
   infra: InfraDiagram,
@@ -282,6 +326,7 @@ const CaseStudy = ({ study, index }) => {
 
 const CaseStudies = () => {
   const studies = data.case_studies;
+  const groups = [...new Set(studies.map((s) => s.group))];
 
   return (
     <section id="case-studies" className="relative max-w-screen-lg mx-auto px-4 md:px-8 py-24">
@@ -289,6 +334,37 @@ const CaseStudies = () => {
         <span className="eyebrow">How the work actually went</span>
         <h1 className="section-title">Case Studies</h1>
       </div>
+
+      <nav
+        aria-label="Case studies"
+        className="grid sm:grid-cols-2 gap-x-10 gap-y-8 mb-14"
+      >
+        {groups.map((group) => (
+          <div key={group}>
+            <h2 className="text-sm font-semibold text-text pb-3 border-b border-border">
+              {group}
+            </h2>
+            <ul>
+              {studies.map(
+                (s, i) =>
+                  s.group === group && (
+                    <li key={s.slug}>
+                      <a
+                        href={`#${s.slug}`}
+                        className="flex gap-3 py-2 text-sm text-muted hover:text-accent transition-colors"
+                      >
+                        <span className="font-mono text-accent">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        {s.title}
+                      </a>
+                    </li>
+                  )
+              )}
+            </ul>
+          </div>
+        ))}
+      </nav>
 
       <div className="flex flex-col gap-10">
         {studies.map((study, i) => (

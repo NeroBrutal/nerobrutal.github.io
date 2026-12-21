@@ -2,6 +2,7 @@ import Navbar from "./components/Navbar";
 import Main from "./components/Main";
 import ImpactStats from "./components/ImpactStats";
 import Capabilities from "./components/Capabilities";
+import AgentEngineering from "./components/AgentEngineering";
 import LiveWork from "./components/LiveWork";
 import Principles from "./components/Principles";
 import CaseStudies from "./components/CaseStudies";
@@ -23,12 +24,13 @@ function App() {
       <Main />
       <ImpactStats />
       <Capabilities />
-      <LiveWork />
-      <Principles />
+      <AgentEngineering />
       <CaseStudies />
       <Testimonials />
       <Work />
       <Skills />
+      <Principles />
+      <LiveWork />
       <OtherWork />
       <AskAI />
       <Contact />

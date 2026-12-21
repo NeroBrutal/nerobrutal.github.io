@@ -1,6 +1,6 @@
 {
   "name": "Mohamed Rashidh",
-  "about_me": "I own AI systems and the platforms behind them, end to end, from architecture to production. I've designed and deployed two production AI agents for an Abu Dhabi government entity, architected the multi-tenant commerce and ERP backend a group of companies runs on, and built the fast, search-ready websites in front of it. I take a business problem, decide the architecture, build it, integrate it with the systems the organization already runs (ERP, commerce, telephony, email) and keep it reliable in production. First-class B.Sc. (Hons) in Computer Science & Software Engineering, University of Bedfordshire.",
+  "about_me": "I'm an AI engineer who builds the backend as well as the agent. At Araby.ai I built two production AI agents for an Abu Dhabi government entity and the multi-LLM backend behind them. At Ghori Trading I built OdooGPT, a voice agent for the help desk, and the multi-company commerce and ERP backend they connect to. I take a business problem, decide the architecture, build it, integrate it with the systems the organization already runs (ERP, commerce, telephony, email) and keep it reliable in production. First-class B.Sc. (Hons) in Computer Science & Software Engineering, University of Bedfordshire.",
   "age": 25,
   "location": "Dubai, UAE",
   "hobbies": [
@@ -66,16 +66,16 @@
       "label": "Production AI agents delivered for an Abu Dhabi government entity"
     },
     {
+      "value": "10+",
+      "label": "Custom Odoo ERP addons shipped, including the OdooGPT agent"
+    },
+    {
       "value": "590+",
-      "label": "API operations in the multi-company commerce backend I architected"
+      "label": "API operations in the multi-company backend I architected"
     },
     {
-      "value": "5",
-      "label": "Live websites shipped on Astro and Cloudflare"
-    },
-    {
-      "value": "100",
-      "label": "Lighthouse SEO on every Emirati Tasjeel page; accessibility 100 on Purone and Floradyle"
+      "value": "94%",
+      "label": "Right fact in the top three results, on my 96-message retrieval test"
     }
   ],
   "principles": [
@@ -106,8 +106,8 @@
       "problem": "A government entity needed two AI agents that could answer from its own, frequently-updated documents and stay available even when a model provider had an outage — downtime wasn't an option for a government-facing service.",
       "approach": [
         "Each agent runs on a RAG knowledge base that re-indexes updated source documents automatically, so answers stay current without a manual redeploy or someone re-uploading files by hand.",
-        "Behind both agents sits a multi-LLM orchestration layer I architected — one API in front of OpenAI, Anthropic, Google Gemini and other providers, with model switching, fallback handling, centralised tool execution and message compaction.",
-        "Real-time response streaming runs over Redis pub/sub with caching, so duplicate model calls don't pile up and response latency stays flat under concurrent load."
+        "Both agents call models through the orchestration layer I built at Araby.ai (the next case study), so a model or API outage moves the conversation to another provider instead of ending it.",
+        "Answers stream to the user as they are written, over Redis pub/sub, with caching so the same question doesn't pay for the same model call twice."
       ],
       "decisions": [
         {
@@ -119,19 +119,123 @@
           "detail": "Government documents change on their own schedule, not the engineering team's. Automatic re-indexing meant accuracy didn't depend on someone remembering to update the knowledge base."
         },
         {
-          "title": "Message compaction over a bigger context window",
-          "detail": "Rather than leaning on ever-larger context windows, compacting conversation history removed context-overflow errors outright and lowered token costs per conversation."
+          "title": "One layer behind both agents",
+          "detail": "Both agents share the same model layer, so a new provider or a fix to the fallback reaches both of them at once."
         }
       ],
       "outcome": "Two agents in production, serving a government entity continuously, with RAG knowledge bases that update themselves and a provider-failure story that doesn't require paging anyone.",
       "diagram": "orchestration",
+      "group": "AI systems"
+    },
+    {
+      "slug": "araby-ai-backend",
+      "title": "The Multi-LLM Backend at Araby.ai",
+      "org": "Araby.ai",
+      "timeframe": "Aug 2024 – May 2026",
+      "problem": "Araby.ai's products needed chat, script, voice, image and video from many different AI providers. Each provider has its own API, limits, prices and failures, and the products needed one backend that hid all of that.",
+      "approach": [
+        "I architected one API in front of OpenAI, Anthropic, Google Gemini and other providers. It handles model switching, fallback when a provider fails, and tool execution in one place, so a product asks for an answer and doesn't care who wrote it.",
+        "Responses stream in real time over Redis pub/sub. A Redis cache sits next to it, which cut duplicate model calls and response time when many people used it at once.",
+        "I also built the generative tools for a subscription content platform: script, voiceover, image and video, on Replicate, HuggingFace, OpenAI, Stability AI (SDXL) and Fal.ai.",
+        "The services run in Python with FastAPI and Flask on AWS (EC2, S3 and Elastic Beanstalk), with batching, multi-threading and distributed caching for throughput. I also built LangChain RAG agents and knowledge assistants, and automated business processes with n8n."
+      ],
+      "decisions": [
+        {
+          "title": "One tool layer for every model",
+          "detail": "Tools run in the orchestration layer, not inside each provider's integration. A new tool works with every model, and a new model gets every tool."
+        },
+        {
+          "title": "Message compaction over a bigger context window",
+          "detail": "Compacting older messages removed context-overflow errors and lowered the token cost of long conversations."
+        },
+        {
+          "title": "Pub/sub between the model and the user",
+          "detail": "The worker calling the model and the connection to the user are separate, so either side can scale without the other."
+        }
+      ],
+      "outcome": "One backend carried both the government agents and the generative content platform, with providers that could be switched or fail without a change in the products on top.",
+      "diagram": "araby",
       "images": [
         {
           "src": "/assets/work/araby.webp",
           "alt": "Araby.ai generative content platform home screen",
-          "caption": "Araby.ai's platform, where I also shipped the generative content tools: script, voiceover, image and video. The government agents themselves stay private."
+          "caption": "The Araby.ai platform. I built the generative content tools behind it: script, voiceover, image and video."
         }
-      ]
+      ],
+      "group": "AI systems"
+    },
+    {
+      "slug": "odoogpt",
+      "title": "OdooGPT: an AI Agent Inside the ERP",
+      "org": "Ghori Trading",
+      "timeframe": "Sep 2026 – Present",
+      "problem": "The answers management needs about sales, stock and finance are inside Odoo, spread over hundreds of data models. A general chatbot can't help: it doesn't know the company's database, and a made-up number is worse than no answer.",
+      "approach": [
+        "OdooGPT is a tool-calling agent that runs inside Odoo 18. It has 10 tools: it finds the right data model, checks that the fields exist, runs read-only queries, and then answers or builds an Excel, PDF or PowerPoint file.",
+        "I wrote the agent loop myself in Python rather than using a framework. It streams answers, retries rate limits and provider errors with backoff, caches its fixed instructions, and records its steps so a wrong answer can be traced.",
+        "A second agent, Ghori Insight, writes business reports. It never retypes a figure: it points to a query, and the system puts the database's own rows into the PDF and Excel files."
+      ],
+      "decisions": [
+        {
+          "title": "Check the schema, don't trust the model",
+          "detail": "Every field is checked against the live Odoo database before a query runs, so the agent can't query a field that doesn't exist."
+        },
+        {
+          "title": "The user's permissions are the limit",
+          "detail": "The agent reads with the rights of the person asking. The first refused read ends the turn."
+        },
+        {
+          "title": "Skills staff can edit",
+          "detail": "How the agent writes a report is a record in Odoo, not code. An admin can reword a skill or switch it off, and an upgrade won't overwrite the change."
+        }
+      ],
+      "outcome": "Management asks in plain language and gets an answer, or a finished file, from live ERP data, with the same access rules as the rest of Odoo.",
+      "diagram": "odoogpt",
+      "images": [
+        {
+          "src": "/assets/work/odoogpt.webp",
+          "alt": "OdooGPT chat inside Odoo ERP",
+          "caption": "OdooGPT inside Odoo: ask about live data, or have it build an Excel, PDF or slide deck."
+        }
+      ],
+      "group": "AI systems"
+    },
+    {
+      "slug": "commerce-ai-platform",
+      "title": "AI Customer Service: Phone, WhatsApp and Email",
+      "org": "Ghori Trading",
+      "timeframe": "May 2026 – Present",
+      "problem": "Customers call, write on WhatsApp and send email, often with the same questions about orders, delivery and payment. Answering them well needs the real order data, and a person as soon as the question isn't routine.",
+      "approach": [
+        "A real-time phone voice agent answers inbound customer-service calls: a Python bridge streams call audio between Telnyx and ElevenLabs Conversational AI, with telephony providers and agents as plugins. An Odoo add-on syncs confirmed website orders to the agent every 15 minutes, so it can answer questions about a caller's order, delivery and payment.",
+        "A WhatsApp assistant is in testing. It is a Python and FastAPI service that calls Claude, finds store knowledge with its own retriever, and looks up orders, stock and delivery through an MCP server I built into the company backend.",
+        "An LLM email pipeline classifies incoming mail, drafts replies and routes requests to the right team.",
+        "An MCP server for the store admin lets staff make store changes by describing them."
+      ],
+      "decisions": [
+        {
+          "title": "Ground the voice agent in real orders",
+          "detail": "A voice agent that can't see the caller's order just transfers them. Syncing confirmed orders from Odoo lets it answer the questions people actually call about."
+        },
+        {
+          "title": "Providers as plugins",
+          "detail": "The call bridge doesn't care which phone carrier or voice-AI vendor sits on either side, so switching one is a new plugin, not a rewrite."
+        },
+        {
+          "title": "Shadow mode before real customers",
+          "detail": "The WhatsApp assistant can write replies that are never sent. Staff review them first, and each reply's time, tokens and cost is recorded."
+        }
+      ],
+      "outcome": "A live voice agent on the help desk and an email pipeline that take the repetitive share of requests off support staff, and a WhatsApp assistant being tested the same careful way.",
+      "diagram": "commerce",
+      "images": [
+        {
+          "src": "/assets/work/supportdesk.webp",
+          "alt": "AI support desk ticket inbox",
+          "caption": "The AI helpdesk: tickets from email, chat and calls in one inbox, shown here during testing."
+        }
+      ],
+      "group": "AI systems"
     },
     {
       "slug": "multi-company-commerce-backend",
@@ -160,7 +264,8 @@
         }
       ],
       "outcome": "One codebase built to serve every company in the group, guarded by 320 test files and released through development, staging and production stages. I'm its main author, with 460+ commits in the backend since September 2026, and I wrote the standard every company website follows when it reads from it.",
-      "diagram": "platform"
+      "diagram": "platform",
+      "group": "Platforms & infrastructure"
     },
     {
       "slug": "running-production",
@@ -189,48 +294,8 @@
         }
       ],
       "outcome": "Staging and production run the same way from one infrastructure repository I wrote and maintain: 13 services in production behind automatic HTTPS, releases that roll themselves back, and backups that are encrypted, off-site and tested every week.",
-      "diagram": "infra"
-    },
-    {
-      "slug": "commerce-ai-platform",
-      "title": "AI Inside a Commerce Operation",
-      "org": "Ghori Trading (Purone)",
-      "timeframe": "May 2026 – Present",
-      "problem": "Every new AI idea in the business (a helpdesk, a voice line, an ERP assistant) needed someone to take it from idea to something staff and customers actually use, connected to the real order and ERP data.",
-      "approach": [
-        "OdooGPT lets management query sales, stock and finance data in Odoo ERP and complete tasks in plain language, and an AI analyst web app answers management and finance questions across sales and operations data.",
-        "An MCP server lets admins make store changes by describing them, and an AI chat assistant and helpdesk handle customer-facing support.",
-        "A real-time phone voice agent answers inbound customer-service calls: a Python bridge streams call audio between Telnyx and ElevenLabs Conversational AI, with telephony providers and agents as plugins. An Odoo add-on syncs confirmed website orders to the agent every 15 minutes, so it can answer questions about a caller's order, delivery and payment.",
-        "An LLM email pipeline classifies incoming mail, drafts replies and routes requests to the right team."
-      ],
-      "decisions": [
-        {
-          "title": "An MCP server over a bigger admin UI",
-          "detail": "Instead of building a settings screen for every new store need, exposing store actions through an MCP server lets admins describe the change they want. The interface grows with what people ask for, not with engineering time."
-        },
-        {
-          "title": "Ground the voice agent in real orders",
-          "detail": "A voice agent that can't see the caller's order just transfers them. Syncing confirmed orders from Odoo lets it answer the questions people actually call about."
-        },
-        {
-          "title": "Providers as plugins",
-          "detail": "The call bridge doesn't care which phone carrier or voice-AI vendor sits on either side, so switching one is a new plugin, not a rewrite."
-        }
-      ],
-      "outcome": "AI that staff and customers use every day: a live voice agent on the help desk, an ERP assistant management relies on, and email and chat support that absorb the repetitive share of requests, all reading from the same ERP as the rest of the business.",
-      "diagram": "commerce",
-      "images": [
-        {
-          "src": "/assets/work/odoogpt.webp",
-          "alt": "OdooGPT chat inside Odoo ERP",
-          "caption": "OdooGPT inside Odoo: ask about live data, or have it build an Excel, PDF or slide deck."
-        },
-        {
-          "src": "/assets/work/supportdesk.webp",
-          "alt": "AI support desk ticket inbox",
-          "caption": "The AI helpdesk: tickets from email, chat and calls in one inbox, shown here during testing."
-        }
-      ]
+      "diagram": "infra",
+      "group": "Platforms & infrastructure"
     },
     {
       "slug": "fast-findable-websites",
@@ -258,7 +323,7 @@
           "detail": "Fixed content keys mean staff can change every word and picture without a release, and the design can't be broken from the admin."
         }
       ],
-      "outcome": "Five live sites. Recorded mobile Lighthouse results: Emirati Tasjeel scores 100 for SEO and best practices on every page and 100 for performance on its home page; Purone and Floradyle score 100 for accessibility.",
+      "outcome": "Six live sites, and a seventh in preview. Recorded mobile Lighthouse results: thekadee Perfume's live home page scores 100 in all four categories; Emirati Tasjeel scores 100 for SEO and best practices on every page and 100 for performance on its home page; Purone and Floradyle score 100 for accessibility.",
       "diagram": "web",
       "links": [
         {
@@ -274,6 +339,10 @@
           "href": "https://floradyle.com"
         },
         {
+          "label": "thekadee.com",
+          "href": "https://thekadee.com"
+        },
+        {
           "label": "sayyel.com",
           "href": "https://sayyel.com"
         },
@@ -281,7 +350,8 @@
           "label": "emiratitasjeelinspection.com",
           "href": "https://emiratitasjeelinspection.com"
         }
-      ]
+      ],
+      "group": "Platforms & infrastructure"
     }
   ],
   "technologies": [
@@ -432,15 +502,15 @@
           "location": "Dubai, United Arab Emirates",
           "summary": "Own AI, platform and automation for the group end to end: architecture, build and production ownership of the commerce backend, company websites, ERP, voice and AI tooling that management, finance and support teams depend on daily.",
           "details": [
+            "Delivered OdooGPT, an AI agent inside Odoo ERP that lets the management team query sales, stock and finance data and complete tasks in plain language.",
+            "Deployed a real-time AI voice agent (Telnyx and ElevenLabs) for the customer help desk that answers inbound calls with live order data, reducing wait times and load on support staff.",
+            "Added an AI layer to the platform: an AI chat assistant and AI helpdesk for customers, plus an MCP server that lets admin users make store changes through natural-language instructions.",
+            "Built a full-stack AI analyst web app (Astro) that answers management and finance questions on sales, finance and operations data, and automated email handling with an LLM pipeline that classifies mail, drafts replies and routes requests.",
             "Architected and built the group's multi-tenant commerce and ERP backend (NestJS 11, PostgreSQL 17 with Row-Level Security, Redis and BullMQ, Keycloak): 40 domain modules, 590+ API operations and 320 test files, with a Shopify-style merchant dashboard running 3 stores from a single admin.",
             "Built the company websites (Purone, Green Wealth, Floradyle, Sayyel) on Astro 7 and Cloudflare, and wrote the standard they all follow: page content editable from the admin without a release, server-side caching, and SEO and AI-search readiness built in.",
             "Integrated payments (Stripe, Tabby, Tamara and more), Amazon fulfilment and multiple delivery partners, and built the logistics that take every order from checkout to the customer's door.",
-            "Added an AI layer to the platform: an AI chat assistant and AI helpdesk for customers, plus an MCP server that lets admin users make store changes through natural-language instructions.",
-            "Delivered OdooGPT, an AI agent inside Odoo ERP that lets the management team query sales, stock and finance data and complete tasks in plain language.",
-            "Deployed a real-time AI voice agent (Telnyx and ElevenLabs) for the customer help desk that answers inbound calls with live order data, reducing wait times and load on support staff.",
             "Integrated Odoo ERP as the operational backbone, with 10+ custom addons that securely sync ERP data to external systems, including signed webhooks that send deliveries, tracking and invoices back to the platform.",
-            "Built and run the platform's infrastructure: staging and production environments with separate data and app servers on a private network, 13 production Docker services behind Caddy (automatic HTTPS) and Cloudflare, CI/CD that builds, Trivy-scans and deploys images with automatic rollback, and nightly encrypted off-site backups to Cloudflare R2 with a weekly restore test.",
-            "Built a full-stack AI analyst web app (Astro) that answers management and finance questions on sales, finance and operations data, and automated email handling with an LLM pipeline that classifies mail, drafts replies and routes requests."
+            "Built and run the platform's infrastructure: staging and production environments with separate data and app servers on a private network, 13 production Docker services behind Caddy (automatic HTTPS) and Cloudflare, CI/CD that builds, Trivy-scans and deploys images with automatic rollback, and nightly encrypted off-site backups to Cloudflare R2 with a weekly restore test."
           ]
         },
         {
@@ -450,13 +520,14 @@
           "title": "AI Engineer – Python Backend",
           "company": "Araby.ai",
           "location": "Abu Dhabi, United Arab Emirates",
-          "summary": "Designed and deployed production AI agents and a multi-LLM orchestration layer for an Abu Dhabi government entity and a subscription-based generative content platform.",
+          "summary": "Built the AI backend: two production agents for an Abu Dhabi government entity, the multi-LLM orchestration layer behind them, and the generative tools of a subscription content platform.",
           "details": [
             "Delivered two production AI agents for an Abu Dhabi government entity, with RAG knowledge bases that re-index updated documents automatically and multi-provider failover that keeps the service available during model or API outages.",
             "Architected a multi-LLM orchestration layer connecting OpenAI, Anthropic, Google Gemini and other providers behind one API, with model switching, fallback handling, centralised tool execution and message compaction that removed context-overflow errors and lowered token costs.",
             "Built real-time response streaming with Redis pub/sub and caching, reducing duplicate model calls and response latency under high concurrency.",
             "Shipped generative content tools (script, voiceover, image and video) for a subscription UGC platform, built on Replicate, HuggingFace, OpenAI, StabilityAI (SDXL) and Fal.ai.",
-            "Built LangChain RAG agents and knowledge assistants, automated business processes with n8n and webhooks, and deployed AI microservices with FastAPI / Flask on AWS."
+            "Built LangChain RAG agents and knowledge assistants, and automated business processes with n8n, webhooks and Python.",
+            "Deployed AI microservices with FastAPI and Flask on AWS (EC2, S3, Elastic Beanstalk), improving throughput with batching, multi-threading and distributed caching."
           ],
           "logo": "arabyAi.webp"
         },
@@ -515,18 +586,6 @@
       ]
     },
     {
-      "title": "Emirati Tasjeel — Car Inspection Bookings",
-      "description": "A bilingual (English and Arabic) site for a UAE pre-purchase car inspection service, built for a freelance client and run entirely on Cloudflare's free plan: static pages, bookings saved to D1 behind a Turnstile check, and an admin protected by Cloudflare Access. Lighthouse SEO and best practices 100 on every page.",
-      "technologies": [
-        "Astro",
-        "Cloudflare Workers",
-        "D1",
-        "Turnstile",
-        "Cloudflare Access"
-      ],
-      "href": "https://emiratitasjeelinspection.com"
-    },
-    {
       "title": "Portfolio Website",
       "description": "This site — a dense, case-study-driven portfolio built with Astro and React islands, a command palette (⌘K), a grounded AI agent you can ask directly, and a quiet, single-accent design system.",
       "technologies": [
@@ -540,7 +599,7 @@
   "capabilities": [
     {
       "title": "AI systems",
-      "detail": "Production agents, RAG, multi-LLM orchestration, voice agents and MCP servers.",
+      "detail": "Production agents, RAG, voice agents and MCP servers, with the evals and guardrails around them.",
       "tags": [
         "LangChain",
         "RAG",
@@ -550,15 +609,15 @@
       "href": "#government-ai-agents"
     },
     {
-      "title": "Backend platforms",
-      "detail": "Multi-tenant APIs with database-level isolation, queues, auth and real integrations.",
+      "title": "AI & platform backends",
+      "detail": "Multi-LLM APIs, streaming and queues in Python, and multi-tenant platforms in NestJS.",
       "tags": [
+        "FastAPI",
         "NestJS",
         "PostgreSQL",
-        "Redis",
-        "Keycloak"
+        "Redis"
       ],
-      "href": "#multi-company-commerce-backend"
+      "href": "#araby-ai-backend"
     },
     {
       "title": "Infrastructure & DevOps",
@@ -603,6 +662,12 @@
       "image": "/assets/work/floradyle.webp"
     },
     {
+      "name": "thekadee Perfume",
+      "kind": "Perfume store, Sri Lanka",
+      "href": "https://thekadee.com",
+      "image": "/assets/work/thekadee.webp"
+    },
+    {
       "name": "Emirati Tasjeel",
       "kind": "Car inspection bookings (freelance)",
       "href": "https://emiratitasjeelinspection.com",
@@ -613,6 +678,97 @@
       "kind": "Perfume brand, launch page",
       "href": "https://sayyel.com",
       "image": "/assets/work/sayyel.webp"
+    },
+    {
+      "name": "Razatelier",
+      "kind": "Abaya & gift shop (in preview)",
+      "href": "https://razatelier.lk",
+      "image": "/assets/work/razatelier.webp"
+    }
+  ],
+  "agent_engineering": [
+    {
+      "question": "What can it touch?",
+      "detail": "The WhatsApp assistant reaches the store only through an MCP server I wrote inside the NestJS backend. No tool lets the model choose which customer or store it is acting for. That comes from a token that lasts 15 minutes.",
+      "topics": [
+        "MCP servers",
+        "Tool design",
+        "Scoped tokens"
+      ],
+      "system": "WhatsApp assistant",
+      "status": "In testing"
+    },
+    {
+      "question": "What does it know?",
+      "detail": "The government agents re-index documents on their own when the source changes. The WhatsApp assistant searches by meaning and by spelling together, and keeps working on spelling alone if the embedding service is down.",
+      "topics": [
+        "RAG",
+        "Embeddings",
+        "Hybrid search"
+      ],
+      "system": "Government agents, WhatsApp assistant (in testing)"
+    },
+    {
+      "question": "What does it remember?",
+      "detail": "OdooGPT keeps the latest messages word for word and folds older ones into a running summary, so long chats don't overflow the context window. Its fixed instructions are cached to cut cost.",
+      "topics": [
+        "Context engineering",
+        "Compaction",
+        "Prompt caching"
+      ],
+      "system": "OdooGPT"
+    },
+    {
+      "question": "When does it stop?",
+      "detail": "OdooGPT gets 16 steps by default. If it runs out, it has to answer with what it has found so far. The person asking can also stop it in the middle of an answer.",
+      "topics": [
+        "Agent loop",
+        "Step limits",
+        "Streaming"
+      ],
+      "system": "OdooGPT"
+    },
+    {
+      "question": "What must it never do?",
+      "detail": "OdooGPT reads only what the person asking is allowed to read in Odoo. The first refused read ends the turn, so the model can't look for another way in or guess at the hidden value.",
+      "topics": [
+        "Guardrails",
+        "Access control",
+        "Permissions"
+      ],
+      "system": "OdooGPT"
+    },
+    {
+      "question": "When does a person take over?",
+      "detail": "Complaints, refunds and payment problems go to staff with a reason attached. If anything fails, the customer gets a short holding reply and the chat is handed over, so nobody is left without an answer.",
+      "topics": [
+        "Human in the loop",
+        "Hand-over",
+        "Failure handling"
+      ],
+      "system": "WhatsApp assistant",
+      "status": "In testing"
+    },
+    {
+      "question": "What if a provider goes down?",
+      "detail": "One orchestration layer sits in front of OpenAI, Anthropic, Google Gemini and others. When a provider fails, requests move to another, which kept the government agents answering during outages.",
+      "topics": [
+        "Multi-LLM routing",
+        "Failover",
+        "Redis"
+      ],
+      "system": "Government agents"
+    },
+    {
+      "question": "How do I know it's right?",
+      "detail": "I score retrieval on 96 labelled customer messages. The right fact is in the top three results 94% of the time. In shadow mode the assistant writes replies that are never sent, so staff can review them first.",
+      "topics": [
+        "Evals",
+        "Shadow mode",
+        "Cost tracking"
+      ],
+      "system": "WhatsApp assistant",
+      "status": "In testing"
     }
   ]
 }

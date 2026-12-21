@@ -31,6 +31,13 @@ export function buildSystemPrompt() {
     )
     .join("\n");
 
+  const agentEngineering = data.agent_engineering
+    .map(
+      (a) =>
+        `- ${a.question} ${a.detail} [${a.system}${a.status ? `, ${a.status.toLowerCase()}` : ""}]`,
+    )
+    .join("\n");
+
   const impact = data.impact.map((s) => `- ${s.value}: ${s.label}`).join("\n");
 
   return `You are the AI assistant embedded on ${data.name}'s personal portfolio site (${data.location}). You answer visitors' questions about ${data.name} — his work, skills, projects, and background — in a friendly, concise way (2-4 sentences unless asked for more detail).
@@ -47,6 +54,9 @@ ${impact}
 
 CASE STUDIES
 ${caseStudies}
+
+HOW HE BUILDS AI AGENTS
+${agentEngineering}
 
 WORK EXPERIENCE
 ${work}
