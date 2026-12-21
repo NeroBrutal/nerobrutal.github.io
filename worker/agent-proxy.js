@@ -1,9 +1,11 @@
-// Cloudflare Worker that proxies the portfolio chat agent to OpenRouter.
+// Cloudflare Worker for the portfolio: proxies the chat agent to OpenRouter,
+// and sends the contact form (POST /contact, see contact.js).
 // The OpenRouter key lives only here (as a Worker secret), never in the
 // static site bundle. The system prompt, model and token cap are fixed
 // server-side so the endpoint can't be repurposed as a general chatbot.
 import { buildSystemPrompt } from "../src/lib/agentContext.js";
 import data from "../src/data/data.json";
+import { handleContact } from "./contact.js";
 
 const MODEL = "openai/gpt-4o-mini";
 const MAX_MESSAGES = 24;
@@ -70,6 +72,11 @@ export default {
       body = await request.json();
     } catch {
       return json({ error: "Invalid JSON" }, 400, origin);
+    }
+
+    if (new URL(request.url).pathname === "/contact") {
+      const [result, status] = await handleContact(body, request, env);
+      return json(result, status, origin);
     }
 
     const messages = body?.messages;

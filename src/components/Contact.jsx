@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   FaTwitter,
@@ -8,6 +9,7 @@ import {
 } from "react-icons/fa";
 import { HiOutlineLocationMarker, HiOutlinePaperAirplane } from "react-icons/hi";
 import data from "../data/data.json";
+import { WORKER_URL } from "../lib/workerUrl";
 import MagneticButton from "./MagneticButton";
 
 const inputClass =
@@ -22,6 +24,27 @@ const socials = [
 ];
 
 const Contact = () => {
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    const form = e.currentTarget;
+    setStatus("sending");
+    try {
+      const res = await fetch(`${WORKER_URL}/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      if (!res.ok) throw new Error(`Contact error: ${res.status}`);
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("error"); // what they typed stays in the form
+    }
+  };
+
   return (
     <div id="contact" className="relative max-w-5xl mx-auto px-4 py-24">
       <div className="text-center mb-14">
@@ -80,23 +103,28 @@ const Contact = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.1 }}
         >
-          <form
-            action="https://getform.io/f/73b8fefc-4b57-49e2-8093-896a5aa4e9ef"
-            method="post"
-            encType="multipart/form-data"
-          >
+          <form onSubmit={submit}>
+            {/* Hidden from people; bots fill it in. */}
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
                 <label className="text-xs uppercase tracking-wide text-muted" htmlFor="name">
                   Name
                 </label>
-                <input id="name" className={inputClass} type="text" name="name" required />
+                <input id="name" className={inputClass} type="text" name="name" maxLength={100} autoComplete="name" required />
               </div>
               <div className="flex flex-col gap-2">
                 <label className="text-xs uppercase tracking-wide text-muted" htmlFor="phone">
                   Phone
                 </label>
-                <input id="phone" className={inputClass} type="text" name="phone" />
+                <input id="phone" className={inputClass} type="text" name="phone" maxLength={40} autoComplete="tel" />
               </div>
             </div>
 
@@ -104,14 +132,14 @@ const Contact = () => {
               <label className="text-xs uppercase tracking-wide text-muted" htmlFor="email">
                 Email
               </label>
-              <input id="email" className={inputClass} type="email" name="email" required />
+              <input id="email" className={inputClass} type="email" name="email" maxLength={200} autoComplete="email" required />
             </div>
 
             <div className="flex flex-col gap-2 mt-4">
               <label className="text-xs uppercase tracking-wide text-muted" htmlFor="subject">
                 Subject
               </label>
-              <input id="subject" className={inputClass} type="text" name="subject" />
+              <input id="subject" className={inputClass} type="text" name="subject" maxLength={150} />
             </div>
 
             <div className="flex flex-col gap-2 mt-4">
@@ -122,17 +150,44 @@ const Contact = () => {
                 id="message"
                 className={`${inputClass} resize-none`}
                 name="message"
+                maxLength={5000}
                 rows="6"
                 required
               />
             </div>
 
             <MagneticButton className="w-full mt-6" strength={0.15}>
-              <button type="submit" className="btn-cosmic w-full">
-                Send Message
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="btn-cosmic w-full disabled:opacity-60"
+              >
+                {status === "sending" ? "Sending..." : "Send Message"}
                 <HiOutlinePaperAirplane className="rotate-90" size={16} />
               </button>
             </MagneticButton>
+
+            <p role="status" className="mt-4 text-sm text-center min-h-[1.25rem]">
+              {status === "sent" && (
+                <span className="text-success">
+                  Message sent. Thank you, I&apos;ll reply by email.
+                </span>
+              )}
+              {status === "error" && (
+                <span className="text-text">
+                  Your message didn&apos;t send. Please try again, or{" "}
+                  <a
+                    href={data.socialLinks.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent underline"
+                  >
+                    message me on LinkedIn
+                  </a>
+                  .
+                </span>
+              )}
+            </p>
           </form>
         </motion.div>
       </div>

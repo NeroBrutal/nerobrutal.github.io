@@ -5,5 +5,15 @@ compatibility_date = "2026-09-01"
 [vars]
 ALLOWED_ORIGINS = "https://rashidh.com,https://www.rashidh.com,https://nerobrutal.github.io,http://localhost:4321"
 
-# The OpenRouter key is a secret, not a var — set it with:
-#   npx wrangler secret put OPENROUTER_API_KEY
+# Contact form email. CONTACT_TO must be a verified Email Routing address.
+[[send_email]]
+name = "CONTACT_EMAIL"
+
+[[ratelimits]]
+name = "CONTACT_LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Secrets, not vars. Set each one with `npx wrangler secret put <NAME>`:
+#   OPENROUTER_API_KEY   the chat agent's key
+#   CONTACT_TO           where contact form messages are sent

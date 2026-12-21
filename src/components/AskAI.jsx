@@ -2,15 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { HiOutlinePaperAirplane } from "react-icons/hi";
 import data from "../data/data.json";
+import { WORKER_URL } from "../lib/workerUrl";
 
 // Same backend contract as the retired mascot chat: the model, system prompt
 // and OpenRouter key all live server-side in worker/agent-proxy.js — this
 // component only ever sees the Worker's URL and the conversation so far.
 const MAX_MESSAGES_PER_SESSION = 24;
-// The address is public, so it has a default: a build without a .env still works.
-const AGENT_ENDPOINT =
-  import.meta.env.PUBLIC_AGENT_ENDPOINT ||
-  "https://rashidh-agent-proxy.rashidh.workers.dev";
 
 const STARTER_PROMPTS = [
   "What does he do?",
@@ -48,21 +45,8 @@ const AskAI = () => {
     setInput("");
     setLoading(true);
 
-    if (!AGENT_ENDPOINT) {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          content:
-            "This agent isn't wired up in this environment yet — try the contact form below in the meantime.",
-        },
-      ]);
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch(AGENT_ENDPOINT, {
+      const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: nextMessages }),
