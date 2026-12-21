@@ -64,15 +64,14 @@ const Contact = () => {
           <div>
             <div className="glass-pill inline-flex items-center gap-2 px-3 py-1.5 text-xs text-muted mb-5">
               <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse-glow" />
-              Available for freelance &amp; contract projects
+              Open to lead AI engineering roles
             </div>
             <h3 className="text-xl font-display font-semibold text-text mb-3">
               Let's build something intelligent.
             </h3>
             <p className="text-sm text-muted leading-relaxed mb-6">
-              Have a project, an idea, or just want to talk AI and automation?
-              I'm currently taking on new freelance and contract work — my
-              inbox is always open and I usually reply within a day or two.
+              Hiring for an AI team, or want to talk through a system you're
+              building? Send me a message. I usually reply within a day or two.
             </p>
             <div className="flex items-center gap-2 text-sm text-muted">
               <HiOutlineLocationMarker className="text-accent" />
