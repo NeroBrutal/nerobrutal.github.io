@@ -4,14 +4,17 @@ import "../index.css";
 interface Props {
   title?: string;
   description?: string;
+  path?: string;
 }
 
 const {
   title = "Mohamed Rashidh | Forward Deployed AI Engineer",
   description = "Mohamed Rashidh — AI engineer taking LLM agents from prototype to production: multi-LLM orchestration, RAG, MCP tool-calling, real-time voice agents and ERP integration.",
+  path = "/",
 } = Astro.props;
 
 const siteUrl = "https://rashidh.com";
+const pageUrl = new URL(path, siteUrl).href;
 const ogImage = `${siteUrl}/assets/Title.png`;
 ---
 
@@ -38,10 +41,10 @@ const ogImage = `${siteUrl}/assets/Title.png`;
       })();
     </script>
     <meta name="description" content={description} />
-    <link rel="canonical" href={siteUrl} />
+    <link rel="canonical" href={pageUrl} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={siteUrl} />
+    <meta property="og:url" content={pageUrl} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />

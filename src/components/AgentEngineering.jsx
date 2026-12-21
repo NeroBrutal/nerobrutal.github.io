@@ -70,6 +70,13 @@ const AgentEngineering = () => {
           ))}
         </ol>
       </div>
+
+      <p className="mt-12 lg:mt-4 text-center text-sm text-muted">
+        How this compares with what GitHub, Anthropic and OpenAI learned:{" "}
+        <a href="/agents/" className="text-accent font-medium hover:underline">
+          read my agent field notes
+        </a>
+      </p>
     </section>
   );
 };

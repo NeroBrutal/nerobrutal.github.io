@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { MotionConfig } from "framer-motion";
 import Navbar from "./components/Navbar";
 import Main from "./components/Main";
@@ -17,6 +18,13 @@ import ScrollProgress from "./components/ScrollProgress";
 import CommandPalette from "./components/CommandPalette";
 
 function App() {
+  // The page is drawn in the browser, so a link like /#contact finds nothing
+  // to scroll to until now. Case study links are handled in CaseStudies.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
     <div className="relative">

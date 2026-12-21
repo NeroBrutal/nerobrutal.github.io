@@ -9,11 +9,13 @@ import {
 } from "react-icons/hi";
 import data from "../data/data.json";
 
-const isExternal = (href) => !href.startsWith("#");
+const isExternal = (href) => !/^[#/]/.test(href);
 
 const go = (href) => {
   if (isExternal(href)) {
     window.open(href, "_blank", "noopener,noreferrer");
+  } else if (href.startsWith("/")) {
+    window.location.href = href;
   } else {
     document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
   }
@@ -24,6 +26,7 @@ function buildItems() {
   const navigate = [
     { name: "Home", href: "#main" },
     ...data.navbar,
+    { name: "Agent Field Notes", href: "/agents/" },
     { name: "Skills", href: "#skills" },
     { name: "Education", href: "#education" },
     { name: "How I Work", href: "#how-i-work" },
