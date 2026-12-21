@@ -54,7 +54,7 @@ const AgentEngineering = () => {
                 {item.question}
               </h2>
               <p className="mt-1 text-xs text-muted">
-                I built this in{" "}
+                Where I built it:{" "}
                 {item.built.map((b, n) => (
                   <span key={b.slug}>
                     {n > 0 && " and "}
